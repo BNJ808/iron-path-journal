@@ -1,17 +1,19 @@
 import { useOfflineWorkouts } from '@/hooks/useOfflineWorkouts';
 import { useExerciseLastPerformance } from '@/hooks/useExerciseLastPerformance';
+import type { WorkoutCheckIn } from '@/lib/workoutCheckIn';
 import { toast } from 'sonner';
 
 export const useWorkoutLifecycle = () => {
   const { todayWorkout, createWorkout, updateWorkout, deleteWorkout } = useOfflineWorkouts();
   const { updateLastPerformances } = useExerciseLastPerformance();
 
-  const handleStartWorkout = async () => {
+  const handleStartWorkout = async (check_in?: WorkoutCheckIn) => {
     try {
-      await createWorkout({});
+      await createWorkout({ check_in });
       toast.success("Entraînement commencé !");
     } catch (error: any) {
       toast.error("Erreur au démarrage de l'entraînement: " + error.message);
+      throw error;
     }
   };
 

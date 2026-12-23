@@ -1,3 +1,7 @@
+import { useState, useRef } from 'react';
+import { WorkoutCheckInDialog } from '@/components/workout/WorkoutCheckInDialog';
+import type { WorkoutCheckIn } from '@/lib/workoutCheckIn';
+import type { WorkoutTemplate } from '@/hooks/useWorkoutTemplates';
 
 import { useWorkouts, type ExerciseLog } from '@/hooks/useWorkouts';
 import { useWorkoutTemplates } from '@/hooks/useWorkoutTemplates';
@@ -21,6 +25,21 @@ const WorkoutPage = () => {
     handleUpdateWorkoutNotes,
   } = useCurrentWorkoutActions();
   const { handleSaveAsTemplate, handleStartFromTemplate } = useWorkoutTemplateActions();
+
+  const [pendingStart, setPendingStart] = useState<{ template?: WorkoutTemplate } | null>(null);
+  const [isStarting, setIsStarting] = useState(false);
+  const startingRef = useRef(false);
+  const startWithCheckIn = async (checkIn?: WorkoutCheckIn) => {
+    if (!pendingStart || startingRef.current) return;
+    startingRef.current = true;
+    setIsStarting(true);
+    try {
+      if (pendingStart.template) await handleStartFromTemplate(pendingStart.template, checkIn);
+      else await handleStartWorkout(checkIn);
+      setPendingStart(null);
+    } catch { /* The start handler displays the error; keep the check-in for retry. */ }
+    finally { startingRef.current = false; setIsStarting(false); }
+  };
 
   const handleUpdateTemplate = async (id: string, name: string, exercises: ExerciseLog[], color?: string) => {
     await updateTemplate({ id, name, exercises, color });
@@ -50,8 +69,8 @@ const WorkoutPage = () => {
         />
       ) : (
         <StartWorkout
-          onStartWorkout={handleStartWorkout}
-          onStartFromTemplate={handleStartFromTemplate}
+          onStartWorkout={() => setPendingStart({})}
+          onStartFromTemplate={template => setPendingStart({ template })}
           templates={templates}
           isLoadingTemplates={isLoadingTemplates}
           onUpdateTemplate={handleUpdateTemplate}
@@ -59,6 +78,7 @@ const WorkoutPage = () => {
           onCreateTemplate={createTemplate}
         />
       )}
+      {pendingStart && <WorkoutCheckInDialog open onClose={() => setPendingStart(null)} onStart={startWithCheckIn} busy={isStarting} />}
     </div>
   );
 };

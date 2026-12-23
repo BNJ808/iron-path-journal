@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { startOfToday } from 'date-fns';
 import { Workout, ExerciseLog } from '@/types';
+import { isValidCheckIn, type WorkoutCheckIn } from '@/lib/workoutCheckIn';
 import { handleSupabaseError } from '@/utils/errorHandling';
 
 export { type ExerciseLog };
@@ -37,7 +38,7 @@ export const useWorkouts = () => {
             }
             
             if (data) {
-                return { ...data, exercises: (data.exercises as unknown as ExerciseLog[]) || [] } as Workout;
+                return { ...data, check_in: isValidCheckIn(data.check_in) ? data.check_in : null, exercises: (data.exercises as unknown as ExerciseLog[]) || [] } as Workout;
             }
             return null;
         },
@@ -45,17 +46,19 @@ export const useWorkouts = () => {
     });
 
     const createWorkoutMutation = useMutation({
-        mutationFn: async (newWorkout?: { exercises?: ExerciseLog[], notes?: string }) => {
+        mutationFn: async (newWorkout?: { exercises?: ExerciseLog[], notes?: string, check_in?: WorkoutCheckIn, date?: string, status?: string, ended_at?: string | null }) => {
             if (!userId) throw new Error("User not authenticated");
             
             const { data, error } = await supabase
                 .from('workouts')
                 .insert({
                     user_id: userId,
-                    date: new Date().toISOString(),
+                    date: newWorkout?.date || new Date().toISOString(),
                     exercises: newWorkout?.exercises as any || [],
                     notes: newWorkout?.notes,
-                    status: 'in-progress',
+                    status: newWorkout?.status || 'in-progress',
+                    ended_at: newWorkout?.ended_at,
+                    check_in: newWorkout?.check_in ? { ...newWorkout.check_in } : null,
                 })
                 .select()
                 .single();
@@ -64,7 +67,7 @@ export const useWorkouts = () => {
                 handleSupabaseError(error, 'création d\'entraînement');
                 throw error;
             }
-            return { ...data, exercises: (data.exercises as unknown as ExerciseLog[]) || [] } as Workout;
+            return { ...data, check_in: isValidCheckIn(data.check_in) ? data.check_in : null, exercises: (data.exercises as unknown as ExerciseLog[]) || [] } as Workout;
         },
         onSuccess: (data) => {
             queryClient.setQueryData(['workout', 'today', userId], data);
@@ -89,7 +92,7 @@ export const useWorkouts = () => {
                 handleSupabaseError(error, 'mise à jour d\'entraînement');
                 throw error;
             }
-            return { ...data, exercises: (data.exercises as unknown as ExerciseLog[]) || [] } as Workout;
+            return { ...data, check_in: isValidCheckIn(data.check_in) ? data.check_in : null, exercises: (data.exercises as unknown as ExerciseLog[]) || [] } as Workout;
         },
         onSuccess: (data) => {
             if (data.status === 'completed') {

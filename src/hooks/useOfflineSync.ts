@@ -34,34 +34,21 @@ export const useOfflineSync = () => {
     let errorCount = 0;
 
     // Synchroniser les entraînements hors ligne
-    for (const workout of offlineWorkouts) {
+    for (const workout of offlineWorkouts.filter(w => w.user_id === user.id)) {
       try {
-        if (workout.status === 'completed') {
-          // Créer l'entraînement terminé
-          await createWorkout({
-            exercises: workout.exercises,
-            notes: workout.notes,
-          });
-          
-          // Puis le marquer comme terminé
-          const createdWorkout = await createWorkout({
-            exercises: workout.exercises,
-            notes: workout.notes,
-          });
-          
-          await updateWorkout({
-            workoutId: createdWorkout.id,
-            status: 'completed',
-            ended_at: workout.ended_at,
-          });
+        // Server UUIDs are existing workouts; local nanoids need creation.
+        const isServerWorkout = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(workout.id);
+        if (isServerWorkout) {
+          await updateWorkout({ workoutId: workout.id, exercises: workout.exercises,
+            notes: workout.notes, status: workout.status, ended_at: workout.ended_at });
         } else {
-          // Créer l'entraînement en cours
           await createWorkout({
-            exercises: workout.exercises,
-            notes: workout.notes,
+            exercises: workout.exercises, notes: workout.notes, date: workout.date,
+            status: workout.status, ended_at: workout.ended_at,
+            check_in: workout.check_in || undefined,
           });
         }
-        
+
         removeOfflineWorkout(workout.id);
         successCount++;
       } catch (error) {

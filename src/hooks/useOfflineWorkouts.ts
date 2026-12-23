@@ -4,6 +4,7 @@ import { useNetworkStatus } from './useNetworkStatus';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { nanoid } from 'nanoid';
+import type { WorkoutCheckIn } from '@/lib/workoutCheckIn';
 import type { Workout, ExerciseLog } from '@/types';
 
 // Export the type for other files to use
@@ -33,7 +34,7 @@ export const useOfflineWorkouts = () => {
     ) || null;
   };
 
-  const createWorkout = async (newWorkout?: { exercises?: ExerciseLog[], notes?: string }) => {
+  const createWorkout = async (newWorkout?: { exercises?: ExerciseLog[], notes?: string, check_in?: WorkoutCheckIn }) => {
     if (!user) throw new Error("User not authenticated");
     
     if (isOnline) {
@@ -47,14 +48,12 @@ export const useOfflineWorkouts = () => {
       date: new Date().toISOString(),
       exercises: newWorkout?.exercises || [],
       notes: newWorkout?.notes,
+      check_in: newWorkout?.check_in || null,
       status: 'in-progress',
     };
     
     const savedWorkout = saveOfflineWorkout(offlineWorkout);
-    savePendingAction({
-      type: 'create',
-      data: newWorkout,
-    });
+
     
     toast.info("Entraînement créé hors ligne. Il sera synchronisé automatiquement.");
     return savedWorkout;
@@ -86,10 +85,7 @@ export const useOfflineWorkouts = () => {
     };
     
     const savedWorkout = saveOfflineWorkout(updatedOfflineWorkout);
-    savePendingAction({
-      type: 'update',
-      data: updatedWorkout,
-    });
+
     
     if (updatedWorkout.status === 'completed') {
       toast.info("Entraînement terminé hors ligne. Il sera synchronisé automatiquement.");

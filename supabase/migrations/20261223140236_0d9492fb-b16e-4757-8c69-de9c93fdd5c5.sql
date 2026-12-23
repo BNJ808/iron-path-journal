@@ -1,0 +1,2 @@
+ALTER TABLE public.workouts ADD COLUMN check_in jsonb DEFAULT NULL;
+ALTER TABLE public.workouts ADD CONSTRAINT workouts_check_in_valid CHECK (check_in IS NULL OR (jsonb_typeof(check_in) = 'object' AND check_in ?& ARRAY['sleep','energy','soreness'] AND check_in->>'sleep' IN ('1','2','3','4','5') AND check_in->>'energy' IN ('1','2','3','4','5') AND check_in->>'soreness' IN ('1','2','3','4','5')));

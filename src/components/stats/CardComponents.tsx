@@ -1,3 +1,4 @@
+import { FormEvolutionChart } from '@/components/stats/FormEvolutionChart';
 
 import React from 'react';
 import { StatCards } from '@/components/stats/StatCards';
@@ -103,6 +104,7 @@ export const createCardComponents = (props: CardComponentsProps): Record<string,
                 currentDateRange={props.dateRange}
             />
         ),
+        'form-evolution': <FormEvolutionChart workouts={props.workouts} dateRange={props.dateRange} />,
         'weight-tracker': <CombinedWeightTracker dateRange={props.dateRange} />,
     };
 };

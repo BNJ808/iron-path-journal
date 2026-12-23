@@ -286,6 +286,7 @@ export type Database = {
       }
       workouts: {
         Row: {
+          check_in: Json | null
           date: string
           ended_at: string | null
           exercises: NonNullable<Json>
@@ -296,6 +297,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          check_in?: Json | null
           date: string
           ended_at?: string | null
           exercises: NonNullable<Json>
@@ -305,6 +307,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          check_in?: Json | null
           date?: string
           ended_at?: string | null
           exercises?: NonNullable<Json>

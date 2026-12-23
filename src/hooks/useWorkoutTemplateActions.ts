@@ -1,5 +1,6 @@
 
-import { useWorkouts } from '@/hooks/useWorkouts';
+import { useOfflineWorkouts as useWorkouts } from '@/hooks/useOfflineWorkouts';
+import type { WorkoutCheckIn } from '@/lib/workoutCheckIn';
 import { useWorkoutTemplates, type WorkoutTemplate } from '@/hooks/useWorkoutTemplates';
 import { useExerciseLastPerformance } from '@/hooks/useExerciseLastPerformance';
 import { toast } from 'sonner';
@@ -44,7 +45,7 @@ export const useWorkoutTemplateActions = () => {
     }
   }
 
-  const handleStartFromTemplate = async (template: WorkoutTemplate) => {
+  const handleStartFromTemplate = async (template: WorkoutTemplate, check_in?: WorkoutCheckIn) => {
     if (todayWorkout) {
         toast.error("Un entraînement est déjà en cours.");
         return;
@@ -78,11 +79,13 @@ export const useWorkoutTemplateActions = () => {
 
         await createWorkout({
             exercises: newExercises,
-            notes: template.notes || ''
+            notes: template.notes || '',
+            check_in
         });
         toast.success(`Entraînement démarré à partir de "${template.name}" !`);
     } catch (error: any) {
         toast.error("Erreur lors du démarrage de l'entraînement: " + error.message);
+        throw error;
     }
   };
 

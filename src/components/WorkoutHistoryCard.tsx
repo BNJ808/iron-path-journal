@@ -1,3 +1,4 @@
+import { checkInFields, isValidCheckIn, getFormScore, getScoreColor } from '@/lib/workoutCheckIn';
 
 import type { Workout, ExerciseLog } from '@/types';
 import { AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -41,6 +42,7 @@ const WorkoutHistoryCard = ({
 }: WorkoutHistoryCardProps) => {
     const [isEditDurationOpen, setIsEditDurationOpen] = useState(false);
     const [editingExercise, setEditingExercise] = useState<ExerciseLog | null>(null);
+    const checkIn = isValidCheckIn(workout.check_in) ? workout.check_in : null;
     const workoutDate = new Date(workout.date);
     const workoutEndDate = workout.ended_at ? new Date(workout.ended_at) : null;
 
@@ -62,16 +64,25 @@ const WorkoutHistoryCard = ({
                             Début : {format(workoutDate, "HH:mm", { locale: fr })}
                         </span>
                     </div>
+                    <div className="flex flex-col items-end gap-1 ml-2 shrink-0">
+                    {checkIn && <span className={`text-sm font-semibold ${getScoreColor(getFormScore(checkIn))}`} aria-label={`Score de forme : ${getFormScore(checkIn)} sur 100`}>{getFormScore(checkIn)}/100</span>}
                     {duration && (
                         <div className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
                             <Clock className="h-4 w-4 text-primary" />
                             <span>{duration}</span>
                         </div>
                     )}
+                    </div>
                 </div>
             </AccordionTrigger>
             <AccordionContent className="px-4 pb-4">
                 <div className="space-y-4">
+                    {checkIn && <div className="p-3 app-card-content">
+                      <h4 className="font-semibold text-sm mb-2">Forme du jour</h4>
+                      <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                        {checkInFields.map(field => <span key={field.key}>{field.label} : <strong>{checkIn[field.key]}/5</strong></span>)}
+                      </div>
+                    </div>}
                     {workout.notes && (
                         <div className="p-3 app-card-content">
                            <h4 className="font-semibold text-sm mb-2 flex items-center gap-2 text-foreground"><StickyNote className="h-4 w-4 text-accent-yellow" /> Notes de séance</h4>

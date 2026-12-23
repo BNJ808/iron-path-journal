@@ -1,3 +1,6 @@
+import { useState, useRef } from 'react';
+import { WorkoutCheckInDialog } from '@/components/workout/WorkoutCheckInDialog';
+import type { WorkoutCheckIn } from '@/lib/workoutCheckIn';
 import { AnimatedCard } from '@/components/AnimatedCard';
 import { useWorkoutHistory } from '@/hooks/useWorkoutHistory';
 import { Button } from '@/components/ui/button';
@@ -26,6 +29,9 @@ const HistoryPage = () => {
     const { workouts, clearHistory, deleteWorkout, updateWorkoutDuration, updateWorkoutExercise, isUpdatingDuration, isUpdatingExercise, isLoading } = useWorkoutHistory();
     const { createWorkout, todayWorkout, isLoadingWorkout } = useWorkouts();
     const navigate = useNavigate();
+    const [pendingCopy, setPendingCopy] = useState<Workout | null>(null);
+    const [copying, setCopying] = useState(false);
+    const copyingRef = useRef(false);
 
 
     const handleClearHistory = () => {
@@ -56,7 +62,7 @@ const HistoryPage = () => {
         });
     };
 
-    const handleCopyWorkout = async (workout: Workout) => {
+    const handleCopyWorkout = async (workout: Workout, check_in?: WorkoutCheckIn) => {
         if (isLoadingWorkout) {
             toast.info("Veuillez patienter...");
             return;
@@ -67,6 +73,9 @@ const HistoryPage = () => {
             return;
         }
 
+        if (copyingRef.current) return;
+        copyingRef.current = true;
+        setCopying(true);
         try {
             const newExercises = workout.exercises.map(exercise => ({
                 id: nanoid(),
@@ -82,15 +91,17 @@ const HistoryPage = () => {
 
             await createWorkout({
                 exercises: newExercises,
-                notes: workout.notes || ''
+                notes: workout.notes || '',
+                check_in
             });
 
+            setPendingCopy(null);
             navigate('/workout');
             toast.success("Séance copiée. Un nouvel entraînement a été créé.");
 
         } catch (error: any) {
             toast.error("Erreur lors de la copie de la séance: " + error.message);
-        }
+        } finally { copyingRef.current = false; setCopying(false); }
     };
 
     if (isLoading) {
@@ -157,7 +168,7 @@ const HistoryPage = () => {
                             <WorkoutHistoryCard 
                                 workout={workout} 
                                 onDelete={() => handleDeleteWorkout(workout.id)}
-                                onCopy={() => handleCopyWorkout(workout)}
+                                onCopy={() => setPendingCopy(workout)}
                                 onUpdateDuration={handleUpdateDuration}
                                 onUpdateExercise={handleUpdateExercise}
                                 isUpdatingDuration={isUpdatingDuration}
@@ -167,6 +178,7 @@ const HistoryPage = () => {
                     ))}
                 </Accordion>
             )}
+        {pendingCopy && <WorkoutCheckInDialog open onClose={() => setPendingCopy(null)} onStart={checkIn => handleCopyWorkout(pendingCopy, checkIn)} busy={copying} />}
         </div>
     );
 };

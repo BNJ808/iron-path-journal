@@ -23,6 +23,7 @@ export interface Workout {
   ended_at?: string | null; // ISO string, when the workout was completed
   exercises: ExerciseLog[];
   notes?: string;
+  check_in?: import('@/lib/workoutCheckIn').WorkoutCheckIn | null;
   status: string; // 'in-progress' | 'completed'
 }
 
