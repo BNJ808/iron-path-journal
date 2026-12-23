@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "12.2.3 (519615d)"
+    PostgrestVersion: "12.2.3"
   }
   public: {
     Tables: {
@@ -22,6 +22,7 @@ export type Database = {
           user_id: string
           weight: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date?: string
@@ -46,6 +47,7 @@ export type Database = {
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -66,21 +68,22 @@ export type Database = {
         Row: {
           exercise_id: string
           notes: string | null
-          sets: Json
+          sets: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           exercise_id: string
           notes?: string | null
-          sets: Json
+          sets: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
           exercise_id?: string
           notes?: string | null
-          sets?: Json
+          sets?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -96,6 +99,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           exercise_id: string
@@ -122,6 +126,7 @@ export type Database = {
           exercise_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           exercise_id: string
@@ -142,6 +147,7 @@ export type Database = {
           note: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
@@ -166,6 +172,7 @@ export type Database = {
           updated_at: string | null
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           id: string
@@ -186,16 +193,17 @@ export type Database = {
         Row: {
           color: string
           created_at: string
-          exercises: Json
+          exercises: NonNullable<Json>
           id: string
           name: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           color: string
           created_at?: string
-          exercises?: Json
+          exercises?: NonNullable<Json>
           id?: string
           name: string
           updated_at?: string
@@ -204,7 +212,7 @@ export type Database = {
         Update: {
           color?: string
           created_at?: string
-          exercises?: Json
+          exercises?: NonNullable<Json>
           id?: string
           name?: string
           updated_at?: string
@@ -220,6 +228,7 @@ export type Database = {
           user_id: string
           workout_plan_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
@@ -248,16 +257,17 @@ export type Database = {
         Row: {
           color: string | null
           created_at: string
-          exercises: Json
+          exercises: NonNullable<Json>
           id: string
           name: string
           notes: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           color?: string | null
           created_at?: string
-          exercises: Json
+          exercises: NonNullable<Json>
           id?: string
           name: string
           notes?: string | null
@@ -266,7 +276,7 @@ export type Database = {
         Update: {
           color?: string | null
           created_at?: string
-          exercises?: Json
+          exercises?: NonNullable<Json>
           id?: string
           name?: string
           notes?: string | null
@@ -278,16 +288,17 @@ export type Database = {
         Row: {
           date: string
           ended_at: string | null
-          exercises: Json
+          exercises: NonNullable<Json>
           id: string
           notes: string | null
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           date: string
           ended_at?: string | null
-          exercises: Json
+          exercises: NonNullable<Json>
           id?: string
           notes?: string | null
           status?: string
@@ -296,7 +307,7 @@ export type Database = {
         Update: {
           date?: string
           ended_at?: string | null
-          exercises?: Json
+          exercises?: NonNullable<Json>
           id?: string
           notes?: string | null
           status?: string
