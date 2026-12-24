@@ -16,14 +16,16 @@ export const useExerciseLastPerformance = () => {
     const queryClient = useQueryClient();
     const userId = user?.id;
 
-    const getLastPerformances = async (exerciseIds: string[]): Promise<Record<string, ExerciseSet[]>> => {
+    const getLastPerformances = async (exerciseIds: string[], signal?: AbortSignal): Promise<Record<string, ExerciseSet[]>> => {
         if (!userId || exerciseIds.length === 0) return {};
 
-        const { data, error } = await supabase
+        const request = supabase
             .from('exercise_last_performance')
             .select('exercise_id, sets, notes')
             .in('exercise_id', exerciseIds)
             .eq('user_id', userId);
+
+        const { data, error } = await (signal ? request.abortSignal(signal) : request);
 
         if (error) {
             console.error("Error fetching last performances:", error);
@@ -42,15 +44,17 @@ export const useExerciseLastPerformance = () => {
         return performances;
     };
 
-    const getLastNotes = async (exerciseIds: string[]): Promise<Record<string, string>> => {
+    const getLastNotes = async (exerciseIds: string[], signal?: AbortSignal): Promise<Record<string, string>> => {
         if (!userId || exerciseIds.length === 0) return {};
 
-        const { data, error } = await supabase
+        const request = supabase
             .from('exercise_last_performance')
             .select('exercise_id, notes')
             .in('exercise_id', exerciseIds)
             .eq('user_id', userId)
             .not('notes', 'is', null); // Only get exercises that have notes
+
+        const { data, error } = await (signal ? request.abortSignal(signal) : request);
 
         if (error) {
             console.error("Error fetching last notes:", error);

@@ -52,8 +52,31 @@ export const useWorkoutTemplateActions = () => {
     }
     try {
         const exerciseIds = template.exercises.map(ex => ex.exerciseId);
-        const lastPerformances = await getLastPerformances(exerciseIds);
-        const lastNotes = await getLastNotes(exerciseIds);
+        // Previous performances are optional: never hold up an offline start.
+        let lastPerformances: Record<string, ExerciseSet[]> = {};
+        let lastNotes: Record<string, string> = {};
+        if (navigator.onLine && exerciseIds.length > 0) {
+            const controller = new AbortController();
+            const stopReading = () => controller.abort();
+            const fallback = new Promise<[Record<string, ExerciseSet[]>, Record<string, string>]>(resolve => {
+                controller.signal.addEventListener('abort', () => resolve([{}, {}]), { once: true });
+            });
+            window.addEventListener('offline', stopReading, { once: true });
+            const timeout = window.setTimeout(stopReading, 2000);
+            try {
+                [lastPerformances, lastNotes] = await Promise.race([
+                    Promise.all([
+                        getLastPerformances(exerciseIds, controller.signal),
+                        getLastNotes(exerciseIds, controller.signal),
+                    ]).catch(() => [{}, {}] as [Record<string, ExerciseSet[]>, Record<string, string>]),
+                    fallback,
+                ]);
+            } finally {
+                window.clearTimeout(timeout);
+                window.removeEventListener('offline', stopReading);
+                controller.abort();
+            }
+        }
 
         const newExercises = template.exercises.map(exercise => {
             const lastSets = lastPerformances[exercise.exerciseId];

@@ -39,7 +39,8 @@ export const useOfflineWorkouts = () => {
   const createWorkout = async (newWorkout?: { exercises?: ExerciseLog[], notes?: string, check_in?: WorkoutCheckIn }) => {
     if (!user) throw new Error("User not authenticated");
     
-    if (isOnline) {
+    // Read the current network state, not the render before optional async reads.
+    if (navigator.onLine) {
       return originalHook.createWorkout(newWorkout);
     }
     
@@ -123,7 +124,7 @@ export const useOfflineWorkouts = () => {
 
   return {
     todayWorkout: getTodayWorkout(),
-    isLoadingWorkout: originalHook.isLoadingWorkout,
+    isLoadingWorkout: isOnline && !getTodayWorkout() && originalHook.isLoadingWorkout,
     createWorkout,
     updateWorkout,
     deleteWorkout,
