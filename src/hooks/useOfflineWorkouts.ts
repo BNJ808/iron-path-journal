@@ -4,6 +4,7 @@ import { useNetworkStatus } from './useNetworkStatus';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { nanoid } from 'nanoid';
+import { format } from 'date-fns';
 import type { WorkoutCheckIn } from '@/lib/workoutCheckIn';
 import type { Workout, ExerciseLog } from '@/types';
 
@@ -22,16 +23,17 @@ export const useOfflineWorkouts = () => {
 
   // Fusionner les entraînements en ligne et hors ligne
   const getTodayWorkout = () => {
-    if (originalHook.todayWorkout) {
-      return originalHook.todayWorkout;
+    const today = format(new Date(), 'yyyy-MM-dd');
+    const localWorkout = offlineWorkouts.find(w =>
+      w.user_id === user?.id && w.status === 'in-progress' &&
+      format(new Date(w.date), 'yyyy-MM-dd') === today
+    );
+    // Unsynced edits are newer than the server copy.
+    const serverWorkout = originalHook.todayWorkout;
+    if (serverWorkout && offlineWorkouts.some(w => w.user_id === user?.id && w.id === serverWorkout.id)) {
+      return localWorkout || null;
     }
-    
-    // Chercher un entraînement du jour dans le stockage hors ligne
-    const today = new Date().toISOString().split('T')[0];
-    return offlineWorkouts.find(w => 
-      w.status === 'in-progress' && 
-      w.date.startsWith(today)
-    ) || null;
+    return localWorkout || serverWorkout || null;
   };
 
   const createWorkout = async (newWorkout?: { exercises?: ExerciseLog[], notes?: string, check_in?: WorkoutCheckIn }) => {
@@ -64,20 +66,23 @@ export const useOfflineWorkouts = () => {
     exercises?: ExerciseLog[], 
     notes?: string, 
     status?: string, 
-    ended_at?: string | null 
+    ended_at?: string | null,
+    check_in?: WorkoutCheckIn | null
   }) => {
     if (!user) throw new Error("User not authenticated");
     
-    if (isOnline) {
+    const queuedWorkout = offlineWorkouts.find(w => w.id === updatedWorkout.workoutId && w.user_id === user.id);
+    if (isOnline && !queuedWorkout) {
       return originalHook.updateWorkout(updatedWorkout);
     }
     
     // Mode hors ligne
-    const existingWorkout = getTodayWorkout();
-    if (!existingWorkout) throw new Error("Aucun entraînement à mettre à jour");
+    const existingWorkout = queuedWorkout || getTodayWorkout();
+    if (!existingWorkout || existingWorkout.id !== updatedWorkout.workoutId) throw new Error("Aucun entraînement à mettre à jour");
     
     const updatedOfflineWorkout: Workout = {
       ...existingWorkout,
+      check_in: updatedWorkout.check_in !== undefined ? updatedWorkout.check_in : existingWorkout.check_in,
       exercises: updatedWorkout.exercises || existingWorkout.exercises,
       notes: updatedWorkout.notes !== undefined ? updatedWorkout.notes : existingWorkout.notes,
       status: updatedWorkout.status || existingWorkout.status,

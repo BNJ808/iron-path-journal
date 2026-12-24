@@ -76,7 +76,7 @@ export const useWorkouts = () => {
     });
 
     const updateWorkoutMutation = useMutation({
-        mutationFn: async (updatedWorkout: { workoutId: string; exercises?: ExerciseLog[], notes?: string, status?: string, ended_at?: string | null }) => {
+        mutationFn: async (updatedWorkout: { workoutId: string; exercises?: ExerciseLog[], notes?: string, status?: string, ended_at?: string | null, check_in?: WorkoutCheckIn | null }) => {
             if (!userId) throw new Error("User not authenticated");
 
             const { workoutId, ...updateData } = updatedWorkout;

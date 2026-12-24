@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from 'react';
-import type { Workout, ExerciseLog } from '@/types';
+import type { Workout } from '@/types';
 
 interface PendingAction {
   id: string;
@@ -14,6 +14,17 @@ interface OfflineWorkout extends Workout {
   pendingSyncId?: string;
 }
 
+const storageChanged = 'workout-offline-storage-changed';
+const readStored = <T,>(key: string): T[] => {
+  const value = localStorage.getItem(key);
+  return value ? JSON.parse(value) : [];
+};
+const writeStored = (key: string, value: unknown[]) => {
+  // Do not report a successful offline save if storage failed.
+  localStorage.setItem(key, JSON.stringify(value));
+  window.dispatchEvent(new Event(storageChanged));
+};
+
 export const useOfflineStorage = () => {
   const [pendingActions, setPendingActions] = useState<PendingAction[]>([]);
   const [offlineWorkouts, setOfflineWorkouts] = useState<OfflineWorkout[]>([]);
@@ -25,19 +36,20 @@ export const useOfflineStorage = () => {
         const storedActions = localStorage.getItem('pendingWorkoutActions');
         const storedWorkouts = localStorage.getItem('offlineWorkouts');
         
-        if (storedActions) {
-          setPendingActions(JSON.parse(storedActions));
-        }
-        
-        if (storedWorkouts) {
-          setOfflineWorkouts(JSON.parse(storedWorkouts));
-        }
+        setPendingActions(storedActions ? JSON.parse(storedActions) : []);
+        setOfflineWorkouts(storedWorkouts ? JSON.parse(storedWorkouts) : []);
       } catch (error) {
         console.error('Erreur lors du chargement des données hors ligne:', error);
       }
     };
 
     loadOfflineData();
+    window.addEventListener(storageChanged, loadOfflineData);
+    window.addEventListener('storage', loadOfflineData);
+    return () => {
+      window.removeEventListener(storageChanged, loadOfflineData);
+      window.removeEventListener('storage', loadOfflineData);
+    };
   }, []);
 
   // Sauvegarder les actions en attente
@@ -48,15 +60,9 @@ export const useOfflineStorage = () => {
       timestamp: Date.now(),
     };
     
-    const updatedActions = [...pendingActions, newAction];
-    setPendingActions(updatedActions);
-    
-    try {
-      localStorage.setItem('pendingWorkoutActions', JSON.stringify(updatedActions));
-    } catch (error) {
-      console.error('Erreur lors de la sauvegarde de l\'action:', error);
-    }
-    
+    const updatedActions = [...readStored<PendingAction>('pendingWorkoutActions'), newAction];
+    writeStored('pendingWorkoutActions', updatedActions);
+
     return newAction.id;
   };
 
@@ -68,40 +74,20 @@ export const useOfflineStorage = () => {
       pendingSyncId: `offline_${Date.now()}_${Math.random()}`,
     };
     
-    const updatedWorkouts = [...offlineWorkouts.filter(w => w.id !== workout.id), offlineWorkout];
-    setOfflineWorkouts(updatedWorkouts);
-    
-    try {
-      localStorage.setItem('offlineWorkouts', JSON.stringify(updatedWorkouts));
-    } catch (error) {
-      console.error('Erreur lors de la sauvegarde hors ligne:', error);
-    }
-    
+    const updatedWorkouts = [...readStored<OfflineWorkout>('offlineWorkouts').filter(w => w.id !== workout.id), offlineWorkout];
+    writeStored('offlineWorkouts', updatedWorkouts);
+
     return offlineWorkout;
   };
 
   // Supprimer une action en attente
   const removePendingAction = (actionId: string) => {
-    const updatedActions = pendingActions.filter(a => a.id !== actionId);
-    setPendingActions(updatedActions);
-    
-    try {
-      localStorage.setItem('pendingWorkoutActions', JSON.stringify(updatedActions));
-    } catch (error) {
-      console.error('Erreur lors de la suppression de l\'action:', error);
-    }
+    writeStored('pendingWorkoutActions', readStored<PendingAction>('pendingWorkoutActions').filter(a => a.id !== actionId));
   };
 
   // Supprimer un entraînement hors ligne
-  const removeOfflineWorkout = (workoutId: string) => {
-    const updatedWorkouts = offlineWorkouts.filter(w => w.id !== workoutId);
-    setOfflineWorkouts(updatedWorkouts);
-    
-    try {
-      localStorage.setItem('offlineWorkouts', JSON.stringify(updatedWorkouts));
-    } catch (error) {
-      console.error('Erreur lors de la suppression de l\'entraînement hors ligne:', error);
-    }
+  const removeOfflineWorkout = (workoutId: string, pendingSyncId?: string) => {
+    writeStored('offlineWorkouts', readStored<OfflineWorkout>('offlineWorkouts').filter(w => w.id !== workoutId || (pendingSyncId && w.pendingSyncId !== pendingSyncId)));
   };
 
   // Nettoyer toutes les données hors ligne
@@ -112,6 +98,7 @@ export const useOfflineStorage = () => {
     try {
       localStorage.removeItem('pendingWorkoutActions');
       localStorage.removeItem('offlineWorkouts');
+      window.dispatchEvent(new Event(storageChanged));
     } catch (error) {
       console.error('Erreur lors du nettoyage des données hors ligne:', error);
     }

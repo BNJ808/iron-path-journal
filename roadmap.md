@@ -1,7 +1,5 @@
-# Roadmap
-- [x] Ajouter le check-in et sa sauvegarde liée à la séance
-- [x] Afficher le score et le détail dans l’historique
-- [x] Ajouter les courbes et le choix d’affichage dans Stats
-- [x] Vérifier le calcul, les interactions et la sauvegarde
-
-Vérifications : 11 tests réussis ; interactions mobiles vérifiées sur composants isolés dans le navigateur. La sauvegarde réelle sur un compte connecté n’a pas pu être testée (Supabase externe ne fournit pas de session de test).
+# Vérification de la sauvegarde du check-in
+- [x] Vérifier les données en ligne : aucun check-in ; dernière séance au 8 décembre 2026
+- [x] Corriger le partage de la file hors ligne et la conservation du check-in à la synchronisation
+- [x] Tester les parcours de sauvegarde et de rechargement : 17 tests réussis ; navigateur avec compte simulé, création/rechargement/fin/historique vérifiés
+- [ ] Vérification réelle sur le compte : nécessite une nouvelle séance avec check-in par l’utilisateur, session indisponible ici

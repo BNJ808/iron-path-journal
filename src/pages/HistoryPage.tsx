@@ -20,14 +20,14 @@ import {
 } from "@/components/ui/alert-dialog";
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
-import { useWorkouts } from '@/hooks/useWorkouts';
+import { useOfflineWorkouts } from '@/hooks/useOfflineWorkouts';
 import type { Workout } from '@/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { nanoid } from 'nanoid';
 
 const HistoryPage = () => {
     const { workouts, clearHistory, deleteWorkout, updateWorkoutDuration, updateWorkoutExercise, isUpdatingDuration, isUpdatingExercise, isLoading } = useWorkoutHistory();
-    const { createWorkout, todayWorkout, isLoadingWorkout } = useWorkouts();
+    const { createWorkout, todayWorkout, isLoadingWorkout } = useOfflineWorkouts();
     const navigate = useNavigate();
     const [pendingCopy, setPendingCopy] = useState<Workout | null>(null);
     const [copying, setCopying] = useState(false);
