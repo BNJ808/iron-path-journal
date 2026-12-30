@@ -28,6 +28,7 @@ export const useExerciseLastPerformance = () => {
         const { data, error } = await (signal ? request.abortSignal(signal) : request);
 
         if (error) {
+            if (signal?.aborted) return {};
             console.error("Error fetching last performances:", error);
             return {};
         }
@@ -57,6 +58,7 @@ export const useExerciseLastPerformance = () => {
         const { data, error } = await (signal ? request.abortSignal(signal) : request);
 
         if (error) {
+            if (signal?.aborted) return {};
             console.error("Error fetching last notes:", error);
             return {};
         }
