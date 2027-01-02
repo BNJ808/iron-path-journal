@@ -31,6 +31,7 @@ export const useWorkoutPlans = () => {
         id: plan.id,
         name: plan.name,
         color: plan.color,
+        templateId: plan.template_id,
         exercises: plan.exercises as string[]
       })) as WorkoutPlan[];
     },
@@ -48,6 +49,7 @@ export const useWorkoutPlans = () => {
           user_id: userId,
           name: plan.name,
           color: plan.color,
+        templateId: plan.template_id,
           exercises: plan.exercises
         })
         .select()
@@ -62,6 +64,7 @@ export const useWorkoutPlans = () => {
         id: data.id,
         name: data.name,
         color: data.color,
+        templateId: data.template_id,
         exercises: data.exercises as string[]
       } as WorkoutPlan;
     },
@@ -84,7 +87,8 @@ export const useWorkoutPlans = () => {
           updated_at: new Date().toISOString()
         })
         .eq('id', planId)
-        .eq('user_id', userId);
+        .eq('user_id', userId)
+        .is('template_id', null);
 
       if (error) {
         handleSupabaseError(error, 'mise à jour du plan d\'entraînement');
@@ -105,7 +109,8 @@ export const useWorkoutPlans = () => {
         .from('workout_plans')
         .delete()
         .eq('id', planId)
-        .eq('user_id', userId);
+        .eq('user_id', userId)
+        .is('template_id', null);
 
       if (error) {
         handleSupabaseError(error, 'suppression du plan d\'entraînement');

@@ -60,6 +60,7 @@ export const useWorkoutTemplates = () => {
         },
         onSuccess: (data) => {
             queryClient.invalidateQueries({ queryKey: ['workout_templates', userId] });
+            queryClient.invalidateQueries({ queryKey: ['workout-plans', userId] });
             toast.success(`Modèle "${data.name}" créé !`);
         },
         onError: (error: any) => {
@@ -74,6 +75,7 @@ export const useWorkoutTemplates = () => {
                 .from('workout_templates')
                 .update({ name, exercises: exercises as any, color })
                 .eq('id', id)
+                .eq('user_id', userId)
                 .select()
                 .single();
             if (error) throw new Error(error.message);
@@ -81,6 +83,7 @@ export const useWorkoutTemplates = () => {
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['workout_templates', userId] });
+            queryClient.invalidateQueries({ queryKey: ['workout-plans', userId] });
             toast.success("Modèle mis à jour.");
         },
         onError: (error: any) => {
@@ -94,11 +97,14 @@ export const useWorkoutTemplates = () => {
             const { error } = await supabase
                 .from('workout_templates')
                 .delete()
-                .eq('id', templateId);
+                .eq('id', templateId)
+                .eq('user_id', userId);
             if (error) throw new Error(error.message);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['workout_templates', userId] });
+            queryClient.invalidateQueries({ queryKey: ['workout-plans', userId] });
+            queryClient.invalidateQueries({ queryKey: ['workout-schedule', userId] });
             toast.success("Modèle supprimé.");
         },
         onError: (error: any) => {

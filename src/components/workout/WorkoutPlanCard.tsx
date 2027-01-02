@@ -3,7 +3,7 @@ import React from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Button } from '@/components/ui/button';
-import { MoreVertical, Edit, Trash2, GripVertical } from 'lucide-react';
+import { MoreVertical, Edit, Trash2, GripVertical, Link2 } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { EditWorkoutPlanDialog } from './EditWorkoutPlanDialog';
 import { WorkoutPlan } from '@/types/workout-calendar';
+import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 
 interface WorkoutPlanCardProps {
@@ -21,6 +22,8 @@ interface WorkoutPlanCardProps {
 }
 
 export const WorkoutPlanCard = ({ plan, onUpdate, onDelete }: WorkoutPlanCardProps) => {
+  const navigate = useNavigate();
+  const isLinked = !!plan.templateId;
   const {
     attributes,
     listeners,
@@ -40,6 +43,7 @@ export const WorkoutPlanCard = ({ plan, onUpdate, onDelete }: WorkoutPlanCardPro
   return (
     <div
       ref={setNodeRef}
+      data-testid="calendar-plan"
       style={style}
       className={cn(
         `${plan.color} text-primary-foreground rounded-2xl shadow-md hover:shadow-lg transition-all duration-200 cursor-grab active:cursor-grabbing`,
@@ -62,9 +66,14 @@ export const WorkoutPlanCard = ({ plan, onUpdate, onDelete }: WorkoutPlanCardPro
         )}
       </div>
 
+      {isLinked && (
+        <Link2 className="h-3.5 w-3.5 flex-shrink-0 opacity-80" aria-label="Lié à une séance" />
+      )}
+
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
+            aria-label={`Options du plan ${plan.name}`}
             variant="ghost"
             size="sm"
             className="h-6 w-6 p-0 hover:bg-primary-foreground/20 flex-shrink-0 text-primary-foreground"
@@ -83,6 +92,13 @@ export const WorkoutPlanCard = ({ plan, onUpdate, onDelete }: WorkoutPlanCardPro
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          {isLinked ? (
+            <DropdownMenuItem onClick={() => navigate('/workout')}>
+              <Edit className="h-4 w-4 mr-2" />
+              Modifier dans Entraînement
+            </DropdownMenuItem>
+          ) : (
+            <>
           <EditWorkoutPlanDialog
             plan={plan}
             onUpdate={(updates) => onUpdate(plan.id, updates)}
@@ -99,6 +115,8 @@ export const WorkoutPlanCard = ({ plan, onUpdate, onDelete }: WorkoutPlanCardPro
             <Trash2 className="h-4 w-4 mr-2" />
             Supprimer
           </DropdownMenuItem>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

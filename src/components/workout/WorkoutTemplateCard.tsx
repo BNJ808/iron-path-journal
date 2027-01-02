@@ -1,5 +1,6 @@
 
-import React from 'react';
+import React, { useState } from 'react';
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from '@/components/ui/alert-dialog';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Button } from '@/components/ui/button';
@@ -24,6 +25,7 @@ interface WorkoutTemplateCardProps {
 
 export const WorkoutTemplateCard = ({ template, onUpdate, onDelete, onStart }: WorkoutTemplateCardProps) => {
   const isMobile = useIsMobile();
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const {
     attributes,
     listeners,
@@ -59,6 +61,7 @@ export const WorkoutTemplateCard = ({ template, onUpdate, onDelete, onStart }: W
   };
 
   return (
+    <>
     <div
       ref={setNodeRef}
       style={style}
@@ -96,6 +99,7 @@ export const WorkoutTemplateCard = ({ template, onUpdate, onDelete, onStart }: W
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
+                aria-label={`Options de la séance ${template.name}`}
                 variant="ghost"
                 size="sm"
                 className={cn(
@@ -117,7 +121,7 @@ export const WorkoutTemplateCard = ({ template, onUpdate, onDelete, onStart }: W
                 </DropdownMenuItem>
               </EditTemplateDialog>
               <DropdownMenuItem
-                onClick={() => onDelete(template.id)}
+                onClick={() => setConfirmDelete(true)}
                 className="text-destructive"
               >
                 <Trash2 className="h-4 w-4 mr-2" />
@@ -146,5 +150,20 @@ export const WorkoutTemplateCard = ({ template, onUpdate, onDelete, onStart }: W
         )}
       </div>
     </div>
+    <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+      <AlertDialogContent className="rounded-xl">
+        <AlertDialogHeader>
+          <AlertDialogTitle>Supprimer cette séance ?</AlertDialogTitle>
+          <AlertDialogDescription>
+            La séance « {template.name} », son plan lié et ses dates planifiées seront supprimés du calendrier. Les séances déjà réalisées dans l’historique seront conservées.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Annuler</AlertDialogCancel>
+          <AlertDialogAction onClick={() => onDelete(template.id)}>Supprimer la séance</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+    </>
   );
 };

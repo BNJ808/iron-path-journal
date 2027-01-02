@@ -5,6 +5,7 @@ export interface WorkoutPlan {
   color: string;
   exercises: string[];
   duration?: number;
+  templateId?: string | null;
 }
 
 export interface WorkoutCalendarData {

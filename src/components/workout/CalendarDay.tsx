@@ -84,6 +84,7 @@ export const CalendarDay = ({
   const calendarDayContent = (
     <div
       ref={setNodeRef}
+      data-testid={`calendar-day-${dateKey}`}
       className={cn(
         "border rounded-lg transition-all duration-200 relative bg-card",
         "min-h-[60px] p-1.5 flex flex-col",

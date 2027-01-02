@@ -1,0 +1,1 @@
+DROP INDEX public.workout_schedule_workout_plan_id_idx;
