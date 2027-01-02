@@ -1,4 +1,5 @@
 # Vérification de la sauvegarde du check-in
+- [x] Mémoriser l’affichage des plans du calendrier : masquage, navigation, réaffichage et rechargement vérifiés sur mobile avec compte simulé ; 25 tests réussis
 - [x] Débloquer le démarrage depuis un modèle hors ligne ou après une coupure pendant le check-in
 - [x] Vérifier la fermeture du check-in et la conservation des notes hors ligne : 22 tests réussis ; navigateur mobile avec compte simulé, hors ligne avant validation et coupure pendant le lancement, puis synchronisation unique vérifiée
 - [x] Vérifier les données en ligne : aucun check-in ; dernière séance au 8 décembre 2026

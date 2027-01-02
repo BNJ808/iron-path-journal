@@ -12,6 +12,7 @@ import { useDragAndDropSync } from './calendar/useDragAndDropSync';
 import { useWorkoutCalendarSync } from '@/hooks/useWorkoutCalendarSync';
 import { useWorkoutHistory } from '@/hooks/useWorkoutHistory';
 import { useManualDayValidations } from '@/hooks/useManualDayValidations';
+import { useUserSettings } from '@/hooks/useUserSettings';
 
 // Re-export types for backward compatibility
 export type { WorkoutPlan } from '@/types/workout-calendar';
@@ -19,7 +20,8 @@ export type { WorkoutPlan } from '@/types/workout-calendar';
 export const WorkoutCalendar = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [isDeleteMode, setIsDeleteMode] = useState(false);
-  const [arePlansVisible, setArePlansVisible] = useState(true);
+  const { settings, isLoading: isLoadingSettings, isUpdating, updateSettings } = useUserSettings();
+  const arePlansVisible = settings.calendarPlansVisible ?? true;
   
   const {
     calendar,
@@ -102,7 +104,13 @@ export const WorkoutCalendar = () => {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => setArePlansVisible((visible) => !visible)}
+                onClick={() => {
+                  void updateSettings({ calendarPlansVisible: !arePlansVisible }).catch(() => {
+                    // useUserSettings restores the previous choice and reports the failed save.
+                  });
+                }}
+                disabled={isLoadingSettings || isUpdating}
+                aria-pressed={arePlansVisible}
                 className="gap-2"
                 aria-label={arePlansVisible ? 'Masquer les plans' : 'Afficher les plans'}
               >

@@ -1,5 +1,5 @@
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, useIsMutating } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
@@ -14,6 +14,7 @@ export interface UserSettings {
   statsCardOrder?: string[];
   statsDateRange?: DateRange;
   hiddenStatsModules?: string[];
+  calendarPlansVisible?: boolean;
   weightGoals?: Array<{
     id: string;
     weight: number;
@@ -69,6 +70,8 @@ export const useUserSettings = () => {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const userId = user?.id;
+  const mutationKey = ['updateUserSettings', userId];
+  const isUpdating = useIsMutating({ mutationKey }) > 0;
 
   const { data: settings, isLoading } = useQuery({
     queryKey: ['userSettings', userId],
@@ -94,14 +97,30 @@ export const useUserSettings = () => {
       // Désérialiser les paramètres (convertir les strings de dates en objets Date)
       return deserializeSettings(data.settings);
     },
-    enabled: !!userId,
+    enabled: !!userId && !isUpdating,
   });
 
   const updateSettingsMutation = useMutation({
+    mutationKey,
+    onMutate: async (newSettings: Partial<UserSettings>) => {
+      if (newSettings.calendarPlansVisible === undefined) return;
+      await queryClient.cancelQueries({ queryKey: ['userSettings', userId] });
+      const previousSettings = queryClient.getQueryData<UserSettings>(['userSettings', userId]);
+      queryClient.setQueryData(['userSettings', userId], {
+        ...previousSettings,
+        ...newSettings,
+      });
+      return { previousSettings };
+    },
+    onError: (_error, _newSettings, context) => {
+      if (context) {
+        queryClient.setQueryData(['userSettings', userId], context.previousSettings || {});
+      }
+    },
     mutationFn: async (newSettings: Partial<UserSettings>) => {
       if (!userId) throw new Error('User not authenticated');
       
-      const currentSettings = settings || {};
+      const currentSettings = queryClient.getQueryData<UserSettings>(['userSettings', userId]) || settings || {};
       const updatedSettings = { ...currentSettings, ...newSettings };
       
       // Sérialiser les paramètres (convertir les objets Date en strings)
@@ -191,6 +210,7 @@ export const useUserSettings = () => {
   return {
     settings: settings || {},
     isLoading,
+    isUpdating,
     updateSettings,
     syncFromLocalStorage,
   };
