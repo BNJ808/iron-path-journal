@@ -104,17 +104,6 @@ export const StartWorkout = ({
 
   return (
     <div className="py-6 space-y-8 max-w-2xl mx-auto px-2 sm:px-4">
-      {/* Primary CTA */}
-      <div className="space-y-2">
-        <Button
-          onClick={onStartWorkout}
-          className="w-full bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl h-11 text-sm font-bold shadow-md"
-        >
-          <Play className="mr-2 h-4 w-4 fill-current" />
-          Séance libre
-        </Button>
-      </div>
-
       {/* Templates section */}
       <div className="space-y-4">
         <div className="flex items-center gap-2 px-1">
@@ -181,12 +170,19 @@ export const StartWorkout = ({
                 </Button>
               </CreateTemplateDialog>
 
-              <div className="border-t border-border/60 pt-4">
-                <CustomExerciseManagement />
-              </div>
             </div>
           </>
         )}
+      </div>
+      <div className="border-t border-border/60 pt-4 space-y-4">
+        <Button
+          onClick={onStartWorkout}
+          className="w-full bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl h-11 text-sm font-bold shadow-md"
+        >
+          <Play className="mr-2 h-4 w-4 fill-current" />
+          Séance libre
+        </Button>
+        {!isLoadingTemplates && <CustomExerciseManagement />}
       </div>
     </div>
   );
