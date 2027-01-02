@@ -6,3 +6,8 @@
 - [x] Corriger le partage de la file hors ligne et la conservation du check-in à la synchronisation
 - [x] Tester les parcours de sauvegarde et de rechargement : 17 tests réussis ; navigateur avec compte simulé, création/rechargement/fin/historique vérifiés
 - [ ] Vérification réelle sur le compte : nécessite une nouvelle séance avec check-in par l’utilisateur, session indisponible ici
+
+# Liaison entraînement et calendrier
+- [ ] Synchroniser automatiquement les séances et rattacher les plans existants sans perdre leurs dates
+- [ ] Conserver les plans autonomes et le placement/retrait libres des dates
+- [ ] Vérifier les règles de synchronisation, les protections et le parcours mobile
